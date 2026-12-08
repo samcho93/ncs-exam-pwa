@@ -137,6 +137,17 @@
     } catch (e) { toast('폴더 선택 실패: ' + e.message + ' (경로를 직접 입력하세요)', true); }
   }
 
+  /** ZIP 파일 선택 (여러 개 고르면 ; 로 이어짐) */
+  async function pickZip(inputId, title) {
+    const initial = $('#' + inputId).value;
+    try {
+      let p;
+      if (window.electronAPI?.pickFile) p = await window.electronAPI.pickFile({ title, initial });
+      else p = (await api('/api/pick-file', { title, initial })).path;
+      if (p) $('#' + inputId).value = p;
+    } catch (e) { toast('파일 선택 실패: ' + e.message + ' (경로를 직접 입력하세요)', true); }
+  }
+
   // ---------- ZIP 업로드 (PWA) ----------
   function showWorkspace(ws) {
     const fmt = (list) => (list.length ? `${list.length}개 저장됨 · ${list.slice(0, 2).join(', ')}${list.length > 2 ? ' …' : ''}` : '올린 파일 없음');
@@ -714,6 +725,7 @@
     $('#btnSaveSettings').onclick = () => saveSettings().catch((e) => toast(e.message, true));
 
     $$('[data-pick]').forEach((b) => { b.onclick = () => pickFolder(b.dataset.pick, b.dataset.title); });
+    $$('[data-pick-zip]').forEach((b) => { b.onclick = () => pickZip(b.dataset.pickZip, b.dataset.title); });
     $('#btnScan').onclick = scan;
 
     $('#unitRows').addEventListener('input', (e) => {
@@ -776,6 +788,7 @@
   function setupLocalMode() {
     document.body.classList.add('local-mode');
     $('.folder-row').hidden = true;
+    $('.folder-note').hidden = true;
     $('.folder-row').closest('.card').querySelector('h2').lastChild.textContent = '수행준거 · 학습모듈 자료 (ZIP · 폴더)';
     $('#zipRow').hidden = false;
     $('#btnScan').textContent = '능력단위 다시 불러오기';

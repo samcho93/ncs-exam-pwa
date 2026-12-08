@@ -52,7 +52,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="step">2</span>수행준거 · 학습모듈 폴더</h2>
+    <h2><span class="step">2</span>수행준거 · 학습모듈 폴더 / ZIP</h2>
     <div class="zip-row" id="zipRow" hidden>
       <div class="zip-box" data-kind="criteria">
         <div class="zip-title">수행준거 <small>(능력단위별 수행준거 PDF — ZIP 또는 폴더)</small></div>
@@ -81,13 +81,14 @@
       <div id="zipProgress" class="progress" hidden><div class="bar"><div></div></div><p class="zip-msg"></p></div>
     </div>
     <div class="folder-row">
-      <label>수행준거 폴더 <small>(능력단위별 수행준거 PDF)</small>
-        <div class="input-btn"><input id="criteriaDir" placeholder="예: D:\NCS\수행준거"><button class="btn" data-pick="criteriaDir" data-title="수행준거 폴더 선택">찾아보기</button></div>
+      <label>수행준거 폴더 또는 ZIP <small>(능력단위별 수행준거 PDF)</small>
+        <div class="input-btn"><input id="criteriaDir" placeholder="예: D:\NCS\수행준거  또는  D:\NCS\수행준거.zip"><button class="btn" type="button" data-pick="criteriaDir" data-title="수행준거 폴더 선택" title="폴더 선택">📁 폴더</button><button class="btn" type="button" data-pick-zip="criteriaDir" data-title="수행준거 ZIP 파일 선택" title="ZIP 파일 선택 (여러 개 가능)">📦 ZIP</button></div>
       </label>
-      <label>학습모듈 폴더 <small>(LM코드_능력단위명.pdf)</small>
-        <div class="input-btn"><input id="moduleDir" placeholder="예: D:\NCS\학습모듈"><button class="btn" data-pick="moduleDir" data-title="학습모듈 폴더 선택">찾아보기</button></div>
+      <label>학습모듈 폴더 또는 ZIP <small>(LM코드_능력단위명.pdf)</small>
+        <div class="input-btn"><input id="moduleDir" placeholder="예: D:\NCS\학습모듈  또는  D:\NCS\학습모듈.zip"><button class="btn" type="button" data-pick="moduleDir" data-title="학습모듈 폴더 선택" title="폴더 선택">📁 폴더</button><button class="btn" type="button" data-pick-zip="moduleDir" data-title="학습모듈 ZIP 파일 선택" title="ZIP 파일 선택 (여러 개 가능)">📦 ZIP</button></div>
       </label>
     </div>
+    <p class="muted small folder-note">폴더 안의 ZIP과 하위 폴더도 읽습니다. ZIP·폴더 하나에 수행준거와 학습모듈이 섞여 있어도 파일명으로 구분합니다(LM으로 시작하면 학습모듈). 여러 경로는 <b>;</b> 로 이어 쓸 수 있습니다.</p>
     <div class="row-end">
       <span id="scanMsg" class="muted"></span>
       <button class="btn primary" id="btnScan">능력단위 불러오기</button>

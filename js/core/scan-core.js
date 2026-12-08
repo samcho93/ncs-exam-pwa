@@ -61,6 +61,17 @@
   }
 
   /**
+   * 파일명으로 종류 판단. "LM0204010310_…" → 학습모듈, "0204010310_23v3 …" → 수행준거, 그 밖에는 올린 칸(hint)
+   * @returns {'criteria'|'modules'}
+   */
+  function classify(fileName, hint) {
+    const b = baseName(fileName);
+    if (/^LM\d{10}/i.test(b)) return 'modules';
+    if (/^\d{10}_\d{2}v\d+/i.test(b)) return 'criteria';
+    return hint;
+  }
+
+  /**
    * 수행준거·학습모듈 파일 목록 → 능력단위 목록
    * @param {{criteria:{id,name}[], modules:{id,name}[]}} src  id: 서버=경로, PWA=저장소 키
    * @param {{getPages:Function}} io
@@ -141,5 +152,5 @@
     return { criteria, moduleText };
   }
 
-  return { CODE_RE, baseName, nameFromFilename, normalizeSpaces, parseCriteriaPages, parseModuleMetaPages, looksLikeModule, scanSources, criteriaText, buildContext };
+  return { CODE_RE, baseName, nameFromFilename, normalizeSpaces, parseCriteriaPages, parseModuleMetaPages, looksLikeModule, classify, scanSources, criteriaText, buildContext };
 });

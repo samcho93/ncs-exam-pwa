@@ -275,3 +275,5 @@ table.units { width: 100%; border-collapse: collapse; }
 .pick-btns .btn { flex: 1; min-width: 130px; }
 .drop-hint { font-size: 11.5px; color: #98a2b5; }
 .zip-box.drag { background: var(--accent); border-color: var(--primary); }
+.folder-note { margin: 8px 0 0; }
+.input-btn .btn { padding-left: 10px; padding-right: 10px; }

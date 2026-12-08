@@ -156,7 +156,7 @@
     const skipped = [];
     for (let i = 0; i < list.length; i++) {
       const it = list[i];
-      const kind = NCSScan.looksLikeModule(it.name) ? 'modules' : hint;
+      const kind = NCSScan.classify(it.name, hint);
       const code = (it.name.match(NCSScan.CODE_RE) || [])[1];
       if (!code) { skipped.push(it.name); continue; }
       const id = `${kind}:${it.name}:${it.size || 0}`;
