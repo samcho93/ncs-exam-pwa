@@ -54,15 +54,29 @@
   <section class="card">
     <h2><span class="step">2</span>수행준거 · 학습모듈 폴더</h2>
     <div class="zip-row" id="zipRow" hidden>
-      <label class="zip-box">수행준거 <small>(능력단위별 수행준거 PDF를 묶은 ZIP)</small>
-        <input type="file" id="zipCriteria" accept=".zip,.pdf,application/zip,application/pdf" multiple>
+      <div class="zip-box" data-kind="criteria">
+        <div class="zip-title">수행준거 <small>(능력단위별 수행준거 PDF — ZIP 또는 폴더)</small></div>
+        <div class="pick-btns">
+          <button class="btn" type="button" data-pick-input="zipCriteria">📦 ZIP · PDF 선택</button>
+          <button class="btn pick-dir" type="button" data-pick-input="dirCriteria">📁 폴더 선택</button>
+        </div>
+        <input type="file" id="zipCriteria" accept=".zip,.pdf,application/zip,application/pdf" multiple hidden>
+        <input type="file" id="dirCriteria" webkitdirectory directory multiple hidden>
         <span class="zip-state" id="zipCriteriaState">올린 파일 없음</span>
-      </label>
-      <label class="zip-box">학습모듈 <small>(LM코드_능력단위명.pdf 를 묶은 ZIP)</small>
-        <input type="file" id="zipModules" accept=".zip,.pdf,application/zip,application/pdf" multiple>
+        <span class="drop-hint">여기로 ZIP·PDF·폴더를 끌어다 놓아도 됩니다</span>
+      </div>
+      <div class="zip-box" data-kind="modules">
+        <div class="zip-title">학습모듈 <small>(LM코드_능력단위명.pdf — ZIP 또는 폴더)</small></div>
+        <div class="pick-btns">
+          <button class="btn" type="button" data-pick-input="zipModules">📦 ZIP · PDF 선택</button>
+          <button class="btn pick-dir" type="button" data-pick-input="dirModules">📁 폴더 선택</button>
+        </div>
+        <input type="file" id="zipModules" accept=".zip,.pdf,application/zip,application/pdf" multiple hidden>
+        <input type="file" id="dirModules" webkitdirectory directory multiple hidden>
         <span class="zip-state" id="zipModulesState">올린 파일 없음</span>
-      </label>
-      <p class="muted small zip-note">ZIP 하나에 수행준거와 학습모듈을 함께 넣어도 됩니다 (파일명이 LM으로 시작하면 학습모듈). PDF 텍스트만 이 기기에 저장되므로 다음에는 다시 올리지 않아도 됩니다.
+        <span class="drop-hint">여기로 ZIP·PDF·폴더를 끌어다 놓아도 됩니다</span>
+      </div>
+      <p class="muted small zip-note">ZIP·폴더 하나에 수행준거와 학습모듈을 함께 넣어도 됩니다 (파일명이 LM으로 시작하면 학습모듈). 폴더 안의 하위 폴더와 ZIP도 읽습니다. PDF 텍스트만 이 기기에 저장되므로 다음에는 다시 올리지 않아도 됩니다.
         <button class="btn small" id="btnClearZip" type="button">저장된 자료 지우기</button></p>
       <div id="zipProgress" class="progress" hidden><div class="bar"><div></div></div><p class="zip-msg"></p></div>
     </div>

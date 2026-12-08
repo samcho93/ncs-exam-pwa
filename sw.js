@@ -1,6 +1,6 @@
 // 서비스 워커 (모바일 PWA 오프라인 실행)
 // VERSION / ASSETS 는 npm run build:pwa 가 채운다. 서버 실행(start.bat/exe)에서는 등록하지 않는다.
-const VERSION = 'e9ded7859b';
+const VERSION = 'ce9c54493b';
 const ASSETS = [
   "./",
   "assets/hwpx/container.xml",

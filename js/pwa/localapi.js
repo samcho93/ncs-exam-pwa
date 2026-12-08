@@ -150,7 +150,7 @@
   async function importFiles(files, hint, onProgress = () => {}) {
     onProgress('압축 파일 여는 중…', 0);
     const list = await collectPdfs(files);
-    if (!list.length) throw new Error('PDF 파일을 찾지 못했습니다. 수행준거·학습모듈 PDF가 들어 있는 ZIP 파일을 고르세요.');
+    if (!list.length) throw new Error('PDF 파일을 찾지 못했습니다. 수행준거·학습모듈 PDF가 들어 있는 ZIP 파일이나 폴더를 고르세요.');
     const ws = await getWorkspace();
     const fresh = { criteria: [], modules: [] };
     const skipped = [];
@@ -160,6 +160,8 @@
       const code = (it.name.match(NCSScan.CODE_RE) || [])[1];
       if (!code) { skipped.push(it.name); continue; }
       const id = `${kind}:${it.name}:${it.size || 0}`;
+      // 폴더 안에 같은 PDF 가 여러 번(하위 폴더, ZIP 과 풀린 파일) 있으면 한 번만
+      if (fresh[kind].some((f) => f.id === id)) continue;
       onProgress(`PDF 읽는 중 ${i + 1}/${list.length} · ${it.name}`, i / list.length);
       if (!(await idbGet('texts', id))) {
         const pages = await pdfPages(await it.read());

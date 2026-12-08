@@ -266,3 +266,12 @@ table.units { width: 100%; border-collapse: collapse; }
   body.printing .page:last-child { break-after: auto; page-break-after: auto; }
   body.printing .page [data-ref].hl { background: none; outline: none; }
 }
+
+/* ---- ZIP / 폴더 선택 ---- */
+.zip-box { display: flex; flex-direction: column; gap: 8px; transition: background .15s, border-color .15s; }
+.zip-title { font-weight: 600; font-size: 13px; color: #374055; }
+.zip-title small { font-weight: 400; color: var(--muted); }
+.pick-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick-btns .btn { flex: 1; min-width: 130px; }
+.drop-hint { font-size: 11.5px; color: #98a2b5; }
+.zip-box.drag { background: var(--accent); border-color: var(--primary); }

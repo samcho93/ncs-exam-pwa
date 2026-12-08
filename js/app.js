@@ -147,15 +147,47 @@
     return ws.criteria.length + ws.modules.length;
   }
 
-  async function importZip(input, hint) {
-    const files = [...input.files];
+  const isSource = (f) => /\.(pdf|zip)$/i.test(f.name);
+
+  /** 파일 선택 / 폴더 선택 입력에서 가져오기 */
+  function importInput(input, hint) {
+    const files = [...input.files].filter(isSource); // 폴더에서는 PDF·ZIP 만
+    const total = input.files.length;
     input.value = '';
+    if (!total) return;
+    if (!files.length) return toast('선택한 폴더에 PDF·ZIP 파일이 없습니다.', true);
+    importFiles(files, hint);
+  }
+
+  /** 끌어다 놓기: 파일·ZIP·폴더(하위 폴더 포함) */
+  async function droppedFiles(dt) {
+    const entries = [...dt.items].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+    if (!entries.length) return [...dt.files];
+    const out = [];
+    const walk = async (entry) => {
+      if (entry.isFile) {
+        if (isSource(entry)) out.push(await new Promise((res, rej) => entry.file(res, rej)));
+        return;
+      }
+      const reader = entry.createReader();
+      // readEntries 는 한 번에 최대 100개씩 돌려준다
+      for (;;) {
+        const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) break;
+        for (const e of batch) await walk(e);
+      }
+    };
+    for (const e of entries) await walk(e);
+    return out;
+  }
+
+  async function importFiles(files, hint) {
     if (!files.length) return;
     const box = $('#zipProgress');
     box.hidden = false;
     const bar = box.querySelector('.bar > div');
     const msg = box.querySelector('.zip-msg');
-    $$('#zipRow input, #btnScan').forEach((b) => { b.disabled = true; });
+    $$('#zipRow input, #zipRow .pick-btns .btn, #btnScan').forEach((b) => { b.disabled = true; });
     try {
       const r = await window.LocalAPI.importFiles(files, hint, (m, ratio) => { msg.textContent = m; bar.style.width = `${Math.round(ratio * 100)}%`; });
       showWorkspace(r.workspace);
@@ -165,9 +197,9 @@
       await scan();
     } catch (e) {
       msg.textContent = '실패: ' + e.message;
-      toast('ZIP 읽기 실패: ' + e.message, true, 6000);
+      toast('자료 읽기 실패: ' + e.message, true, 6000);
     } finally {
-      $$('#zipRow input, #btnScan').forEach((b) => { b.disabled = false; });
+      $$('#zipRow input, #zipRow .pick-btns .btn, #btnScan').forEach((b) => { b.disabled = false; });
     }
   }
 
@@ -744,11 +776,34 @@
   function setupLocalMode() {
     document.body.classList.add('local-mode');
     $('.folder-row').hidden = true;
-    $('.folder-row').closest('.card').querySelector('h2').lastChild.textContent = '수행준거 · 학습모듈 자료 (ZIP)';
+    $('.folder-row').closest('.card').querySelector('h2').lastChild.textContent = '수행준거 · 학습모듈 자료 (ZIP · 폴더)';
     $('#zipRow').hidden = false;
     $('#btnScan').textContent = '능력단위 다시 불러오기';
-    $('#zipCriteria').onchange = (e) => importZip(e.target, 'criteria');
-    $('#zipModules').onchange = (e) => importZip(e.target, 'modules');
+    $('#zipCriteria').onchange = (e) => importInput(e.target, 'criteria');
+    $('#zipModules').onchange = (e) => importInput(e.target, 'modules');
+    $('#dirCriteria').onchange = (e) => importInput(e.target, 'criteria');
+    $('#dirModules').onchange = (e) => importInput(e.target, 'modules');
+    $$('[data-pick-input]').forEach((b) => { b.onclick = () => $('#' + b.dataset.pickInput).click(); });
+    // 폴더 선택은 PC 브라우저(Chrome·Edge·Firefox·Safari)에서 지원. 휴대폰은 ZIP 만
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    if (mobile || !('webkitdirectory' in document.createElement('input'))) {
+      $$('.pick-dir').forEach((b) => { b.hidden = true; });
+      $$('.drop-hint').forEach((h) => { h.hidden = true; });
+      $$('.zip-title small').forEach((s) => { s.textContent = s.textContent.replace('ZIP 또는 폴더', 'ZIP 파일'); });
+      $('.folder-row').closest('.card').querySelector('h2').lastChild.textContent = '수행준거 · 학습모듈 자료 (ZIP)';
+    }
+    $$('.zip-box').forEach((box) => {
+      box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('drag'); });
+      box.addEventListener('dragleave', () => box.classList.remove('drag'));
+      box.addEventListener('drop', async (e) => {
+        e.preventDefault(); box.classList.remove('drag');
+        try {
+          const files = await droppedFiles(e.dataTransfer);
+          if (!files.length) return toast('PDF·ZIP 파일이 없습니다.', true);
+          importFiles(files, box.dataset.kind);
+        } catch (err) { toast('끌어다 놓은 자료를 읽지 못했습니다: ' + err.message, true); }
+      });
+    });
     $('#btnClearZip').onclick = async () => {
       if (!confirm('이 기기에 저장된 수행준거·학습모듈 자료를 모두 지울까요?')) return;
       await window.LocalAPI.clearWorkspace();
